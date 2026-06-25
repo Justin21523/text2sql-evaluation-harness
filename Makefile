@@ -1,4 +1,4 @@
-.PHONY: install install-backend install-frontend sample-data evaluate report api frontend frontend-build frontend-size dev test test-backend test-frontend docker-up docker-down
+.PHONY: install install-backend install-frontend sample-data demo-data evaluate report api frontend frontend-build frontend-size dev test test-backend test-frontend llama-check prod-check docker-up docker-down docker-prod-up docker-prod-down ci-local
 
 PYTHON ?= python3.11
 BACKEND_DIR := backend
@@ -17,6 +17,9 @@ install-frontend:
 
 sample-data:
 	cd $(BACKEND_DIR) && uv run text2sql-harness sample-data
+
+demo-data:
+	cd $(BACKEND_DIR) && uv run text2sql-harness demo-seed
 
 evaluate:
 	cd $(BACKEND_DIR) && uv run text2sql-harness evaluate --benchmark-id sample --template-id schema_only --strategy keyword --adapter mock --limit 20
@@ -47,8 +50,24 @@ test-backend:
 test-frontend:
 	cd $(FRONTEND_DIR) && npm test -- --run
 
+llama-check:
+	cd $(BACKEND_DIR) && uv run text2sql-harness llama-check
+
+prod-check:
+	cd $(BACKEND_DIR) && uv run text2sql-harness deployment-check
+	docker compose -f docker-compose.prod.yml config >/dev/null
+	$(MAKE) frontend-build
+
+ci-local: test frontend-build frontend-size
+
 docker-up:
 	docker compose up --build
 
 docker-down:
 	docker compose down
+
+docker-prod-up:
+	docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+
+docker-prod-down:
+	docker compose -f docker-compose.prod.yml down
