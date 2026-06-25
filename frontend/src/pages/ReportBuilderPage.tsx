@@ -10,7 +10,7 @@ export function ReportBuilderPage() {
   const runs = useEvaluationRuns();
   const [selected, setSelected] = useState<string[]>([]);
   const [format, setFormat] = useState<'html' | 'markdown' | 'zip'>('html');
-  const [sections, setSections] = useState(['executive_summary', 'impact', 'bad_cases', 'config']);
+  const [sections, setSections] = useState(['executive_summary', 'impact', 'llm_appendix', 'bad_cases', 'config']);
   const [charts, setCharts] = useState(['trend', 'taxonomy', 'impact']);
   const history = useQuery({ queryKey: ['report-history'], queryFn: text2sqlApi.reportHistory });
   const report = useMutation({
@@ -38,7 +38,7 @@ export function ReportBuilderPage() {
         </div>
         <div>
           <h3 className="mb-2 font-semibold">{t('reports.builder.sections')}</h3>
-          <div className="grid gap-2">{['executive_summary', 'impact', 'bad_cases', 'config'].map((section) => <label key={section} className="rounded border border-slate-800 bg-slate-950/60 p-2 text-sm"><input className="mr-2" type="checkbox" checked={sections.includes(section)} onChange={() => toggleSection(section)} />{section}<p className="mt-1 text-xs text-slate-500">{t(`reports.sections.${section}`)}</p></label>)}</div>
+          <div className="grid gap-2">{['executive_summary', 'impact', 'llm_appendix', 'bad_cases', 'config'].map((section) => <label key={section} className="rounded border border-slate-800 bg-slate-950/60 p-2 text-sm"><input className="mr-2" type="checkbox" checked={sections.includes(section)} onChange={() => toggleSection(section)} />{section}<p className="mt-1 text-xs text-slate-500">{t(`reports.sections.${section}`)}</p></label>)}</div>
         </div>
         <div>
           <h3 className="mb-2 font-semibold">{t('reports.builder.charts')}</h3>

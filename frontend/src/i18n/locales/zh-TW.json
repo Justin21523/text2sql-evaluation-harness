@@ -227,5 +227,18 @@
   "regression.selectedSuite": "選擇 suite",
   "regression.rerun": "重新執行",
   "regression.compare": "比較 before / after",
-  "regression.compareResult": "比較結果"
+  "regression.compareResult": "比較結果",
+  "deployment.readiness": "部署就緒狀態",
+  "deployment.readinessHint": "檢查 DuckDB、sample data、prompt templates 與 adapter health。",
+  "diagnostics.title": "診斷資料",
+  "diagnostics.show": "顯示",
+  "diagnostics.hide": "隱藏",
+  "llm.effectiveness": "LLM 有效性",
+  "llm.bestRun": "最佳 LLM run",
+  "llm.avgAccuracy": "平均準確率",
+  "llm.parseFailureRate": "Parse failure rate",
+  "llm.repairSuccessRate": "Repair success rate",
+  "llm.accuracyByRun": "Run 準確率",
+  "llm.parseFailuresByRun": "Run parse failure",
+  "reports.sections.llm_appendix": "LLM 有效性、extraction 與 repair 附錄"
 }

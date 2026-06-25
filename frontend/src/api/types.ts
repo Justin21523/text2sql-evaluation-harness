@@ -245,6 +245,19 @@ export interface ModelObservabilityAnalysis {
   adapter_config_diff?: Array<Record<string, string | number | boolean | object>>;
 }
 
+export interface DeepHealthStatus {
+  status: string;
+  checks: Array<{ name: string; ok: boolean; error?: string; count?: number; path?: string; detail?: unknown }>;
+}
+
+export interface LlmEffectivenessAnalysis {
+  runs: Array<Record<string, unknown>>;
+  best_run_id: string;
+  summary: Record<string, number>;
+  examples: Record<string, Array<Record<string, unknown>>>;
+  pareto: Array<Record<string, unknown>>;
+}
+
 export interface ReportHistoryItem {
   report_id: string;
   run_ids: string[];

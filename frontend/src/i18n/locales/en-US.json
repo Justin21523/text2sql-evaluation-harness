@@ -227,5 +227,18 @@
   "regression.selectedSuite": "Selected suite",
   "regression.rerun": "Rerun",
   "regression.compare": "Compare before / after",
-  "regression.compareResult": "Compare result"
+  "regression.compareResult": "Compare result",
+  "deployment.readiness": "Deployment readiness",
+  "deployment.readinessHint": "Checks DuckDB, sample data, prompt templates, and adapter health.",
+  "diagnostics.title": "Diagnostics",
+  "diagnostics.show": "Show",
+  "diagnostics.hide": "Hide",
+  "llm.effectiveness": "LLM effectiveness",
+  "llm.bestRun": "Best LLM run",
+  "llm.avgAccuracy": "Average accuracy",
+  "llm.parseFailureRate": "Parse failure rate",
+  "llm.repairSuccessRate": "Repair success rate",
+  "llm.accuracyByRun": "Accuracy by run",
+  "llm.parseFailuresByRun": "Parse failures by run",
+  "reports.sections.llm_appendix": "LLM effectiveness, extraction, and repair appendix"
 }

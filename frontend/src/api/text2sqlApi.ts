@@ -1,7 +1,8 @@
 import { apiClient } from './client';
-import type { BadCase, Benchmark, BenchmarkCoverageAnalysis, BenchmarkSummary, CompareAnalysis, ErrorTaxonomyAnalysis, ImpactAnalysis, Metric, ModelObservabilityAnalysis, Prediction, PromptTemplate, RegressionCompareResult, RegressionSuite, ReplayResult, ReportBuildRequest, ReportHistoryItem, Run, RunAnalysis, RunCompareItem, RunEvent, RunHistoryAnalysis, TableInfo, ValidationResponse } from './types';
+import type { BadCase, Benchmark, BenchmarkCoverageAnalysis, BenchmarkSummary, CompareAnalysis, DeepHealthStatus, ErrorTaxonomyAnalysis, ImpactAnalysis, LlmEffectivenessAnalysis, Metric, ModelObservabilityAnalysis, Prediction, PromptTemplate, RegressionCompareResult, RegressionSuite, ReplayResult, ReportBuildRequest, ReportHistoryItem, Run, RunAnalysis, RunCompareItem, RunEvent, RunHistoryAnalysis, TableInfo, ValidationResponse } from './types';
 
 export const text2sqlApi = {
+  deepHealth: async () => (await apiClient.get<DeepHealthStatus>('/health/deep')).data,
   benchmarks: async () => (await apiClient.get<Benchmark[]>('/benchmarks')).data,
   createSample: async () => (await apiClient.post('/benchmarks/sample')).data,
   benchmarkSummary: async (benchmarkId: string) => (await apiClient.get<BenchmarkSummary>(`/benchmarks/${benchmarkId}/summary`)).data,
@@ -47,6 +48,7 @@ export const text2sqlApi = {
 	  errorTaxonomyAnalysis: async (params?: { run_ids?: string; benchmark_id?: string }) => (await apiClient.get<ErrorTaxonomyAnalysis>('/analytics/error-taxonomy', { params })).data,
 	  impactAnalysis: async (runIds: string[]) => (await apiClient.get<ImpactAnalysis>('/analytics/impact', { params: { run_ids: runIds.join(',') } })).data,
 	  modelObservability: async (runIds?: string[]) => (await apiClient.get<ModelObservabilityAnalysis>('/analytics/model-observability', { params: { run_ids: runIds?.join(',') || '' } })).data,
+	  llmEffectiveness: async (runIds?: string[]) => (await apiClient.get<LlmEffectivenessAnalysis>('/analytics/llm-effectiveness', { params: { run_ids: runIds?.join(',') || '' } })).data,
 	  runAblation: async (payload: { benchmark_id: string; template_ids: string[]; schema_retrieval_strategies: string[]; generation_adapter: string; limit: number; self_correction?: boolean }) =>
 	    (await apiClient.post('/runs/ablation', payload)).data,
 	  runExperimentMatrix: async (payload: { benchmark_ids: string[]; template_ids: string[]; schema_retrieval_strategies: string[]; generation_adapters: string[]; limit: number; self_correction?: boolean }) =>
