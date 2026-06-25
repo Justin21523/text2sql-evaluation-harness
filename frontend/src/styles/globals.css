@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #d7e3f4;
+  background: #060b12;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(16, 185, 129, 0.18), transparent 32rem),
+    radial-gradient(circle at 90% 10%, rgba(34, 211, 238, 0.12), transparent 30rem),
+    linear-gradient(135deg, #060b12 0%, #0b1220 48%, #08111c 100%);
+}
+
+.focus-ring {
+  @apply focus:outline-none focus:ring-2 focus:ring-cyan-300 focus:ring-offset-2 focus:ring-offset-slate-950;
+}
+
+.app-shell {
+  @apply min-h-screen text-slate-100;
+}
+
+.app-panel {
+  @apply rounded-lg border border-cyan-400/15 bg-slate-950/70 p-4 shadow-[0_20px_60px_rgba(0,0,0,0.32)] backdrop-blur;
+}
+
+.app-card {
+  @apply rounded-lg border border-slate-700/70 bg-slate-900/80 p-4 shadow-sm;
+}
+
+.app-muted {
+  @apply text-slate-400;
+}
+
+.app-input {
+  @apply rounded border border-slate-700 bg-slate-950/80 px-3 py-2 text-slate-100 outline-none focus:border-cyan-300;
+}
+
+.app-button-primary {
+  @apply focus-ring rounded bg-emerald-500 px-4 py-2 font-medium text-slate-950 hover:bg-emerald-400 disabled:opacity-50;
+}
+
+.app-button-secondary {
+  @apply focus-ring rounded border border-slate-700 bg-slate-900/80 px-3 py-2 text-sm text-slate-100 hover:border-cyan-300;
+}
+
+.app-table {
+  @apply w-full bg-slate-950/40 text-left text-sm text-slate-200;
+}
+
+.app-table thead {
+  @apply bg-slate-900 text-slate-400;
+}
+
+.app-table tr {
+  @apply border-t border-slate-800;
+}
+
+.code-panel {
+  @apply overflow-auto rounded border border-slate-800 bg-black/50 p-3 font-mono text-xs text-cyan-50;
+}
+
+.chart-panel {
+  @apply rounded-lg border border-slate-800 bg-slate-950/60 p-3;
+}
