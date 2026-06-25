@@ -240,5 +240,8 @@
   "llm.repairSuccessRate": "Repair success rate",
   "llm.accuracyByRun": "Accuracy by run",
   "llm.parseFailuresByRun": "Parse failures by run",
-  "reports.sections.llm_appendix": "LLM effectiveness, extraction, and repair appendix"
+  "reports.sections.llm_appendix": "LLM effectiveness, extraction, and repair appendix",
+  "overview.readiness": "Readiness",
+  "overview.evaluationQuality": "Evaluation Quality",
+  "overview.llmEffectiveness": "LLM Effectiveness"
 }

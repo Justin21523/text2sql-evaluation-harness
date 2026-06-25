@@ -240,5 +240,8 @@
   "llm.repairSuccessRate": "Repair success rate",
   "llm.accuracyByRun": "Run 準確率",
   "llm.parseFailuresByRun": "Run parse failure",
-  "reports.sections.llm_appendix": "LLM 有效性、extraction 與 repair 附錄"
+  "reports.sections.llm_appendix": "LLM 有效性、extraction 與 repair 附錄",
+  "overview.readiness": "Readiness",
+  "overview.evaluationQuality": "Evaluation Quality",
+  "overview.llmEffectiveness": "LLM Effectiveness"
 }

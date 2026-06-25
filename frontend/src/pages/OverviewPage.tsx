@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { text2sqlApi } from '../api/text2sqlApi';
 import { ErrorTreemap, LatencyHistogram, TrendLineChart } from '../components/charts/AnalysisCharts';
 import { DiagnosticsDrawer } from '../components/common/DiagnosticsDrawer';
+import { SkeletonPanel } from '../components/common/LoadingState';
 import { MetricCard } from '../components/common/MetricCard';
 import { useBenchmarks } from '../hooks/useBenchmarks';
 import { useEvaluationRuns } from '../hooks/useEvaluationRuns';
@@ -22,6 +23,7 @@ export function OverviewPage() {
   const latest = runs.data?.[0];
   const analysis = useQuery({ queryKey: ['run-analysis', latest?.run_id], queryFn: () => text2sqlApi.runAnalysis(latest?.run_id || ''), enabled: Boolean(latest?.run_id) });
   const history = useQuery({ queryKey: ['run-history', limit], queryFn: () => text2sqlApi.runHistoryAnalysis({ limit }) });
+  const llm = useQuery({ queryKey: ['llm-effectiveness-overview'], queryFn: () => text2sqlApi.llmEffectiveness() });
   const annotate = useMutation({
     mutationFn: () => text2sqlApi.updateRunAnnotation(latest?.run_id || '', annotation),
     onSuccess: () => {
@@ -45,29 +47,30 @@ export function OverviewPage() {
           </div>
         </div>
       </section>
-      <div className="grid gap-4 md:grid-cols-4">
-        <MetricCard label={t('benchmarks.benchmark')} value={benchmarks.data?.length ?? 0} />
-        <MetricCard label={t('status.latestRun')} value={latest?.run_id ?? '-'} />
-        <MetricCard label={t('datasets.healthScore')} value={health.data ? health.data.gold_sql_health_score.toFixed(2) : '-'} />
-        <MetricCard label={t('adapters.llama')} value={adapters.data?.llama_cpp?.available ? 'online' : 'offline'} />
-      </div>
       <section className="grid gap-4 lg:grid-cols-3">
         <div className="app-card">
-          <div className="text-sm text-slate-400">{t('deployment.readiness')}</div>
-          <div className="mt-2 text-2xl font-semibold text-cyan-50">{deepHealth.data?.status || '-'}</div>
+          <div className="text-sm text-slate-400">{t('overview.readiness')}</div>
+          <div className="mt-2 text-3xl font-semibold text-cyan-50">{deepHealth.data?.status || '-'}</div>
           <p className="mt-2 text-sm text-slate-400">{t('deployment.readinessHint')}</p>
+          <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
+            <span>{t('benchmarks.benchmark')}: {benchmarks.data?.length ?? 0}</span>
+            <span>{t('adapters.llama')}: {adapters.data?.llama_cpp?.available ? 'online' : 'offline'}</span>
+          </div>
         </div>
         <div className="app-card">
-          <div className="text-sm text-slate-400">{t('llm.effectiveness')}</div>
-          <div className="mt-2 text-2xl font-semibold text-cyan-50">{latest?.generation_adapter || '-'}</div>
+          <div className="text-sm text-slate-400">{t('overview.evaluationQuality')}</div>
+          <div className="mt-2 text-3xl font-semibold text-cyan-50">{analysis.data ? analysis.data.kpis.execution_accuracy.toFixed(3) : '-'}</div>
+          <p className="mt-2 text-sm text-slate-400">{t('status.latestRun')}: {latest?.run_id ?? '-'}</p>
+          <Link className="mt-3 inline-block text-sm text-cyan-300 underline" to="/results">{t('navigation.evaluationResults')}</Link>
+        </div>
+        <div className="app-card">
+          <div className="text-sm text-slate-400">{t('overview.llmEffectiveness')}</div>
+          <div className="mt-2 text-3xl font-semibold text-cyan-50">{Number(llm.data?.summary?.avg_execution_accuracy || 0).toFixed(3)}</div>
+          <p className="mt-2 text-sm text-slate-400">{t('llm.parseFailureRate')}: {Number(llm.data?.summary?.avg_parse_failure_rate || 0).toFixed(3)}</p>
           <Link className="mt-3 inline-block text-sm text-cyan-300 underline" to="/observability">{t('navigation.modelObservability')}</Link>
         </div>
-        <div className="app-card">
-          <div className="text-sm text-slate-400">{t('reports.builder.history')}</div>
-          <div className="mt-2 text-2xl font-semibold text-cyan-50">{analysis.data?.kpis?.bad_case_count ?? 0}</div>
-          <Link className="mt-3 inline-block text-sm text-cyan-300 underline" to="/reports">{t('navigation.reportBuilder')}</Link>
-        </div>
       </section>
+      {runs.isLoading || history.isLoading ? <SkeletonPanel rows={4} /> : null}
       <section className="grid gap-4 xl:grid-cols-2">
         <LatencyHistogram analysis={analysis.data} />
         <ErrorTreemap analysis={analysis.data} />
