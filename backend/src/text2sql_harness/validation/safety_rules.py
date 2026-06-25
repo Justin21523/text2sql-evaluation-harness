@@ -1,0 +1,17 @@
+BLOCKED_KEYWORDS = {
+    "DROP",
+    "DELETE",
+    "UPDATE",
+    "INSERT",
+    "ALTER",
+    "TRUNCATE",
+    "CREATE",
+    "MERGE",
+    "GRANT",
+    "REVOKE",
+    "PRAGMA",
+    "ATTACH",
+    "COPY",
+}
+
+SUSPICIOUS_COMMENT_KEYWORDS = {"DROP", "DELETE", "UPDATE", "INSERT", "COPY", "ATTACH", "PRAGMA"}
