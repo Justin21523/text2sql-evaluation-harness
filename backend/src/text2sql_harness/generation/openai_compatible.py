@@ -34,13 +34,16 @@ class OpenAICompatibleAdapter(SQLGenerationAdapter):
         content = data["choices"][0]["message"]["content"]
         sql = _extract_sql(content)
         usage = data.get("usage") or {}
+        outcome = "fenced_sql" if "```" in content else "exact_sql"
+        if not re.match(r"^\s*(SELECT|WITH)\b", sql, flags=re.IGNORECASE):
+            outcome = "failed_extraction"
         return GenerationResult(
             sql=sql,
             raw_response_preview=content[:2000],
             sanitized_response=sql,
             adapter_latency_ms=elapsed,
             token_usage=usage,
-            adapter_config={"base_url": self.settings.resolved_openai_base_url, "model": self.settings.resolved_openai_model},
+            adapter_config={"base_url": self.settings.resolved_openai_base_url, "model": self.settings.resolved_openai_model, "extraction_outcome": outcome, "guardrail_version": "openai_sql_only_v1"},
         )
 
 

@@ -45,39 +45,83 @@ class LocalModelAdapter(SQLGenerationAdapter):
                         raw_response_preview=str(exc),
                         sanitized_response="",
                         adapter_latency_ms=elapsed,
-                        adapter_config={"base_url": base_url, "model": self.settings.resolved_llama_model, "error": str(exc), "timeout_seconds": self.settings.llama_timeout_seconds, "retries": self.settings.llama_retries},
+                        adapter_config={
+                            "base_url": base_url,
+                            "model": self.settings.resolved_llama_model,
+                            "error": str(exc),
+                            "timeout_reason": str(exc),
+                            "timeout_seconds": self.settings.llama_timeout_seconds,
+                            "retries": self.settings.llama_retries,
+                            "retry_count": attempt,
+                            "extraction_outcome": "failed_extraction",
+                            "guardrail_version": "llama_sql_only_v2",
+                        },
                     )
         elapsed = (perf_counter() - start) * 1000
         content = data["choices"][0]["message"]["content"] if data else str(last_error)
-        sql = extract_sql(content, repair_enabled=self.settings.llama_repair_enabled)
+        sql, outcome = extraction_outcome(content, repair_enabled=self.settings.llama_repair_enabled)
         return GenerationResult(
             sql=sql,
             raw_response_preview=content[:2000],
             sanitized_response=sql,
             adapter_latency_ms=elapsed,
             token_usage=data.get("usage") or {},
-            adapter_config={"base_url": base_url, "model": self.settings.resolved_llama_model, "timeout_seconds": self.settings.llama_timeout_seconds, "retries": self.settings.llama_retries, "repair_enabled": self.settings.llama_repair_enabled},
+            adapter_config={
+                "base_url": base_url,
+                "model": self.settings.resolved_llama_model,
+                "timeout_seconds": self.settings.llama_timeout_seconds,
+                "retries": self.settings.llama_retries,
+                "retry_count": 0,
+                "repair_enabled": self.settings.llama_repair_enabled,
+                "extraction_outcome": outcome,
+                "guardrail_version": "llama_sql_only_v2",
+                "http_status": 200,
+            },
         )
 
 
-def llama_status() -> dict:
+def llama_status(timeout: float = 2) -> dict:
     settings = get_settings()
     base_url = settings.resolved_llama_base_url.rstrip("/")
     try:
-        response = httpx.get(f"{base_url}/models", timeout=2)
-        return {"adapter": "llama_cpp", "available": response.is_success, "base_url": base_url, "models": response.json() if response.is_success else None}
+        health = httpx.get(base_url.removesuffix("/v1") + "/health", timeout=timeout)
+        response = httpx.get(f"{base_url}/models", timeout=timeout)
+        payload = response.json() if response.is_success else {}
+        models = payload.get("data") or payload.get("models") or []
+        names = [item.get("id") or item.get("model") or item.get("name") for item in models if isinstance(item, dict)]
+        return {
+            "adapter": "llama_cpp",
+            "available": response.is_success and health.is_success,
+            "base_url": base_url,
+            "health_status": health.status_code,
+            "models_status": response.status_code,
+            "configured_model": settings.resolved_llama_model,
+            "model_match": settings.resolved_llama_model in names if names else True,
+            "models": payload if response.is_success else None,
+        }
     except Exception as exc:
         return {"adapter": "llama_cpp", "available": False, "base_url": base_url, "error": str(exc)}
 
 
-def extract_sql(content: str, repair_enabled: bool = True) -> str:
+def extraction_outcome(content: str, repair_enabled: bool = True) -> tuple[str, str]:
     fenced = re.search(r"```(?:sql)?\s*(.*?)```", content, flags=re.IGNORECASE | re.DOTALL)
     candidate = fenced.group(1) if fenced else content
+    outcome = "fenced_sql" if fenced else "exact_sql"
     if repair_enabled:
         match = re.search(r"\b(SELECT|WITH)\b[\s\S]*", candidate, flags=re.IGNORECASE)
         if match:
+            if match.group(0) != candidate:
+                outcome = "repaired_sql"
             candidate = match.group(0)
         candidate = re.split(r"\n\s*(Explanation|Reasoning|Notes?)\s*:", candidate, flags=re.IGNORECASE)[0]
         if ";" in candidate:
+            outcome = "repaired_sql"
             candidate = candidate.split(";", 1)[0]
-    return candidate.strip().rstrip(";")
+    sql = candidate.strip().rstrip(";")
+    if not re.match(r"^\s*(SELECT|WITH)\b", sql, flags=re.IGNORECASE):
+        outcome = "failed_extraction"
+    return sql, outcome
+
+
+def extract_sql(content: str, repair_enabled: bool = True) -> str:
+    return extraction_outcome(content, repair_enabled)[0]

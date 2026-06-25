@@ -10,7 +10,7 @@ from text2sql_harness.api.schemas import ReportBuildRequest
 from text2sql_harness.bad_cases.replay import list_bad_cases
 from text2sql_harness.db.connection import connect
 from text2sql_harness.experiments.persistence import get_metrics, get_predictions, get_run
-from text2sql_harness.evaluation.analytics import impact_analysis
+from text2sql_harness.evaluation.analytics import impact_analysis, llm_effectiveness
 from text2sql_harness.evaluation.run_analysis import run_analysis
 from text2sql_harness.utils.ids import new_id
 from text2sql_harness.utils.paths import repo_root
@@ -149,6 +149,8 @@ def _report_markdown(request: ReportBuildRequest) -> str:
         lines.append("")
     if "impact" in request.include_sections and request.run_ids:
         lines += ["## Impact Analysis", "", "```json", json.dumps(impact_analysis(request.run_ids), default=str, indent=2), "```", ""]
+    if "llm_appendix" in request.include_sections and request.run_ids:
+        lines += ["## LLM Effectiveness Appendix", "", "```json", json.dumps(llm_effectiveness(request.run_ids), default=str, indent=2), "```", ""]
     if "bad_cases" in request.include_sections:
         lines += ["## Bad Case Appendix", ""]
         for run_id in request.run_ids:

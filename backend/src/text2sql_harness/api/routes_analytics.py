@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Query
 
-from text2sql_harness.evaluation.analytics import error_taxonomy, impact_analysis, model_observability, run_history
+from text2sql_harness.evaluation.analytics import error_taxonomy, impact_analysis, llm_effectiveness, model_observability, run_history
 
 router = APIRouter(prefix="/analytics")
 
@@ -25,3 +25,9 @@ def impact(run_ids: str = Query("")) -> dict:
 def observability(run_ids: str = Query("")) -> dict:
     ids = [item for item in run_ids.split(",") if item]
     return model_observability(ids or None)
+
+
+@router.get("/llm-effectiveness")
+def effectiveness(run_ids: str = Query("")) -> dict:
+    ids = [item for item in run_ids.split(",") if item]
+    return llm_effectiveness(ids or None)

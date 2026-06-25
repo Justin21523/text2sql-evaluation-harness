@@ -170,3 +170,63 @@ def model_observability(run_ids: list[str] | None = None) -> dict:
         "health_timeline": [{"run_id": row["run_id"], "started_at": row.get("started_at"), "adapter": row.get("adapter"), "health": row.get("health")} for row in rows],
         "adapter_config_diff": [{"run_id": row["run_id"], **{key: (row.get("adapter_config_sample") or {}).get(key, "") for key in config_keys}} for row in rows],
     }
+
+
+def llm_effectiveness(run_ids: list[str] | None = None) -> dict:
+    rows = []
+    examples = {"parse_failures": [], "repair_examples": [], "self_correction_examples": []}
+    for run in list_runs():
+        if run_ids and run["run_id"] not in run_ids:
+            continue
+        predictions = get_predictions(run["run_id"])
+        total = len(predictions)
+        metrics = _metric_map(run["run_id"])
+        outcomes = [(item.get("adapter_config") or {}).get("extraction_outcome") or "unknown" for item in predictions]
+        repaired = sum(1 for outcome in outcomes if outcome == "repaired_sql")
+        failed = sum(1 for outcome in outcomes if outcome == "failed_extraction")
+        corrected = [item for item in predictions if item.get("correction_used")]
+        latencies = [float(item.get("latency_ms") or 0) for item in predictions]
+        row = {
+            "run_id": run["run_id"],
+            "adapter": run.get("generation_adapter"),
+            "template_id": run.get("template_id"),
+            "retrieval": run.get("schema_retrieval_strategy"),
+            "execution_accuracy": metrics.get("execution_accuracy", 0),
+            "valid_sql_rate": metrics.get("valid_sql_rate", 0),
+            "parse_failure_rate": failed / total if total else 0,
+            "repair_success_rate": repaired / total if total else 0,
+            "self_correction_rate": len(corrected) / total if total else 0,
+            "latency_p50": _percentile(latencies, 0.5),
+            "latency_p95": _percentile(latencies, 0.95),
+            "bad_case_count": len(list_bad_cases(run_id=run["run_id"])),
+            "extraction_outcomes": {name: outcomes.count(name) for name in sorted(set(outcomes))},
+        }
+        rows.append(row)
+        examples["parse_failures"].extend([
+            {"run_id": run["run_id"], "question_id": item["question_id"], "raw_response_preview": item.get("raw_response_preview", "")}
+            for item in predictions
+            if (item.get("adapter_config") or {}).get("extraction_outcome") == "failed_extraction"
+        ][:5])
+        examples["repair_examples"].extend([
+            {"run_id": run["run_id"], "question_id": item["question_id"], "raw_response_preview": item.get("raw_response_preview", ""), "sanitized_response": item.get("sanitized_response", "")}
+            for item in predictions
+            if (item.get("adapter_config") or {}).get("extraction_outcome") == "repaired_sql"
+        ][:5])
+        examples["self_correction_examples"].extend([
+            {"run_id": run["run_id"], "question_id": item["question_id"], "correction_reason": item.get("correction_reason", "")}
+            for item in corrected[:5]
+        ])
+    best = max(rows, key=lambda item: item["execution_accuracy"], default=None)
+    return {
+        "runs": rows,
+        "best_run_id": best["run_id"] if best else "",
+        "summary": {
+            "run_count": len(rows),
+            "avg_execution_accuracy": sum(item["execution_accuracy"] for item in rows) / len(rows) if rows else 0,
+            "avg_valid_sql_rate": sum(item["valid_sql_rate"] for item in rows) / len(rows) if rows else 0,
+            "avg_parse_failure_rate": sum(item["parse_failure_rate"] for item in rows) / len(rows) if rows else 0,
+            "avg_repair_success_rate": sum(item["repair_success_rate"] for item in rows) / len(rows) if rows else 0,
+        },
+        "examples": examples,
+        "pareto": [{"run_id": item["run_id"], "latency": item["latency_p95"], "accuracy": item["execution_accuracy"], "adapter": item["adapter"]} for item in rows],
+    }
