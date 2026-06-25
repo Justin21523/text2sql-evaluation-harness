@@ -243,5 +243,10 @@
   "reports.sections.llm_appendix": "LLM 有效性、extraction 與 repair 附錄",
   "overview.readiness": "Readiness",
   "overview.evaluationQuality": "Evaluation Quality",
-  "overview.llmEffectiveness": "LLM Effectiveness"
+  "overview.llmEffectiveness": "LLM Effectiveness",
+  "demo.emptyTitle": "目前沒有可展示的評估資料",
+  "demo.emptyDescription": "初始化 demo data 會建立 retail sample benchmark、mock baseline、schema retrieval ablation runs、回歸測試集與報告歷史；預設不呼叫 llama.cpp，避免等待本機模型。",
+  "demo.initialize": "初始化 Demo Data",
+  "demo.initializing": "初始化中",
+  "demo.initializeFailed": "Demo data 初始化失敗，請確認 API 與 DuckDB volume 可寫。"
 }

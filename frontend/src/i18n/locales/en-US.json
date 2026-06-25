@@ -243,5 +243,10 @@
   "reports.sections.llm_appendix": "LLM effectiveness, extraction, and repair appendix",
   "overview.readiness": "Readiness",
   "overview.evaluationQuality": "Evaluation Quality",
-  "overview.llmEffectiveness": "LLM Effectiveness"
+  "overview.llmEffectiveness": "LLM Effectiveness",
+  "demo.emptyTitle": "No evaluation data is available yet",
+  "demo.emptyDescription": "Initialize demo data to create the retail sample benchmark, mock baseline, schema retrieval ablation runs, a regression suite, and report history. llama.cpp is skipped by default to avoid waiting on the local model.",
+  "demo.initialize": "Initialize Demo Data",
+  "demo.initializing": "Initializing",
+  "demo.initializeFailed": "Demo data initialization failed. Check that the API is reachable and the DuckDB volume is writable."
 }

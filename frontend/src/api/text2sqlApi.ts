@@ -1,10 +1,11 @@
-import { apiClient } from './client';
+import { apiClient, authenticatedUrl } from './client';
 import type { BadCase, Benchmark, BenchmarkCoverageAnalysis, BenchmarkSummary, CompareAnalysis, DeepHealthStatus, ErrorTaxonomyAnalysis, ImpactAnalysis, LlmEffectivenessAnalysis, Metric, ModelObservabilityAnalysis, Prediction, PromptTemplate, RegressionCompareResult, RegressionSuite, ReplayResult, ReportBuildRequest, ReportHistoryItem, Run, RunAnalysis, RunCompareItem, RunEvent, RunHistoryAnalysis, TableInfo, ValidationResponse } from './types';
 
 export const text2sqlApi = {
   deepHealth: async () => (await apiClient.get<DeepHealthStatus>('/health/deep')).data,
   benchmarks: async () => (await apiClient.get<Benchmark[]>('/benchmarks')).data,
   createSample: async () => (await apiClient.post('/benchmarks/sample')).data,
+  seedDemo: async (includeLlama = false) => (await apiClient.post('/demo/seed', null, { params: { include_llama: includeLlama } })).data,
   benchmarkSummary: async (benchmarkId: string) => (await apiClient.get<BenchmarkSummary>(`/benchmarks/${benchmarkId}/summary`)).data,
   benchmarkValidation: async (benchmarkId: string) => (await apiClient.get(`/benchmarks/${benchmarkId}/validate`)).data,
   benchmarkQuestions: async (benchmarkId: string) => (await apiClient.get(`/benchmarks/${benchmarkId}/questions`)).data,
@@ -19,7 +20,7 @@ export const text2sqlApi = {
   templates: async () => (await apiClient.get<PromptTemplate[]>('/prompts/templates')).data,
   upsertTemplate: async (payload: { template_id: string; name: string; description: string; template_text: string; config: Record<string, unknown> }) =>
     (await apiClient.post<PromptTemplate>('/prompts/templates', payload)).data,
-  templateYamlUrl: (templateId: string) => `${apiClient.defaults.baseURL}/prompts/templates/${templateId}/export.yaml`,
+  templateYamlUrl: (templateId: string) => authenticatedUrl(`/prompts/templates/${templateId}/export.yaml`),
   templateVersions: async (templateId: string) => (await apiClient.get(`/prompts/templates/${templateId}/versions`)).data,
   duplicateTemplate: async (templateId: string) => (await apiClient.post(`/prompts/templates/${templateId}/duplicate`, {})).data,
   rollbackTemplate: async (templateId: string, version: number) => (await apiClient.post(`/prompts/templates/${templateId}/rollback`, null, { params: { version } })).data,
@@ -64,16 +65,16 @@ export const text2sqlApi = {
   badCaseAnalytics: async () => (await apiClient.get('/bad-cases/analytics/summary')).data,
   reviewBadCase: async (caseId: string, payload: { review_status: string; notes: string; root_cause?: string }) => (await apiClient.patch(`/bad-cases/${caseId}/review`, payload)).data,
   markBadCaseRegression: async (caseId: string, payload: { is_regression: boolean; regression_suite_id?: string }) => (await apiClient.post(`/bad-cases/${caseId}/regression`, payload)).data,
-  reviewedBadCasesCsvUrl: () => `${apiClient.defaults.baseURL}/bad-cases/reviewed/export.csv`,
+  reviewedBadCasesCsvUrl: () => authenticatedUrl('/bad-cases/reviewed/export.csv'),
   replayBadCase: async (caseId: string) => (await apiClient.post<ReplayResult>(`/bad-cases/${caseId}/replay`)).data,
   metricDefinitions: async () => (await apiClient.get<Record<string, string>>('/metrics/definitions')).data,
   adapterStatus: async () => (await apiClient.get('/adapters/status')).data,
-  reportMarkdownUrl: (runId: string) => `${apiClient.defaults.baseURL}/reports/runs/${runId}.md`,
-  reportJsonUrl: (runId: string) => `${apiClient.defaults.baseURL}/reports/runs/${runId}.json`,
-  predictionsCsvUrl: (runId: string) => `${apiClient.defaults.baseURL}/reports/runs/${runId}/predictions.csv`,
-	  reportZipUrl: (runId: string) => `${apiClient.defaults.baseURL}/reports/runs/${runId}.zip`,
+  reportMarkdownUrl: (runId: string) => authenticatedUrl(`/reports/runs/${runId}.md`),
+  reportJsonUrl: (runId: string) => authenticatedUrl(`/reports/runs/${runId}.json`),
+  predictionsCsvUrl: (runId: string) => authenticatedUrl(`/reports/runs/${runId}/predictions.csv`),
+	  reportZipUrl: (runId: string) => authenticatedUrl(`/reports/runs/${runId}.zip`),
 	  reportHistory: async () => (await apiClient.get<ReportHistoryItem[]>('/reports/history')).data,
-	  reportHistoryDownloadUrl: (reportId: string) => `${apiClient.defaults.baseURL}/reports/history/${reportId}/download`,
+	  reportHistoryDownloadUrl: (reportId: string) => authenticatedUrl(`/reports/history/${reportId}/download`),
 	  regressionSuites: async () => (await apiClient.get<RegressionSuite[]>('/regression/suites')).data,
 	  createRegressionSuite: async (payload: { name: string; description?: string; benchmark_id?: string; case_ids?: string[]; filters?: Record<string, string> }) => (await apiClient.post<RegressionSuite>('/regression/suites', payload)).data,
 	  runRegressionSuite: async (suiteId: string, payload: { template_id: string; schema_retrieval_strategy: string; generation_adapter: string; self_correction?: boolean }) => (await apiClient.post(`/regression/suites/${suiteId}/run`, payload)).data,

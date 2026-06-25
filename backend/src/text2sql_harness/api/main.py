@@ -3,7 +3,7 @@ from fastapi import Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from text2sql_harness.api import routes_adapters, routes_analytics, routes_bad_cases, routes_benchmarks, routes_catalog, routes_evaluate, routes_experiments, routes_health, routes_prompts, routes_regression, routes_reports, routes_runs, routes_validate
+from text2sql_harness.api import routes_adapters, routes_analytics, routes_bad_cases, routes_benchmarks, routes_catalog, routes_demo, routes_evaluate, routes_experiments, routes_health, routes_prompts, routes_regression, routes_reports, routes_runs, routes_validate
 from text2sql_harness.catalog.metric_dictionary import METRIC_DEFINITIONS
 from text2sql_harness.config import get_settings
 from text2sql_harness.db.connection import connect, init_schema
@@ -22,7 +22,7 @@ app.add_middleware(
 async def api_token_middleware(request: Request, call_next):
     settings = get_settings()
     if settings.api_token and request.url.path.startswith("/api/"):
-        token = request.headers.get("x-api-token") or request.headers.get("authorization", "").removeprefix("Bearer ").strip()
+        token = request.headers.get("x-api-token") or request.headers.get("authorization", "").removeprefix("Bearer ").strip() or request.query_params.get("api_token")
         if token != settings.api_token:
             return JSONResponse({"detail": "Unauthorized"}, status_code=401)
     return await call_next(request)
@@ -49,6 +49,7 @@ app.include_router(routes_adapters.router, prefix=prefix)
 app.include_router(routes_experiments.router, prefix=prefix)
 app.include_router(routes_analytics.router, prefix=prefix)
 app.include_router(routes_regression.router, prefix=prefix)
+app.include_router(routes_demo.router, prefix=prefix)
 
 
 @app.get(f"{prefix}/metrics/definitions")

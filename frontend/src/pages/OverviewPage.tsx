@@ -32,9 +32,30 @@ export function OverviewPage() {
       void queryClient.invalidateQueries({ queryKey: ['run-history'] });
     }
   });
+  const seedDemo = useMutation({
+    mutationFn: () => text2sqlApi.seedDemo(false),
+    onSuccess: () => {
+      void queryClient.invalidateQueries();
+    }
+  });
   const regressionRows = (history.data?.runs || []).filter((row) => Array.isArray(row.regression_flags) && row.regression_flags.length);
+  const needsDemoData = !benchmarks.isLoading && !runs.isLoading && (!(benchmarks.data?.length) || !(runs.data?.length));
   return (
     <div className="grid gap-5">
+      {needsDemoData ? (
+        <section className="app-panel border-cyan-300/30 bg-cyan-400/5 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 className="text-lg font-semibold text-cyan-50">{t('demo.emptyTitle')}</h3>
+              <p className="mt-1 text-sm text-slate-300">{t('demo.emptyDescription')}</p>
+            </div>
+            <button className="app-button-primary" disabled={seedDemo.isPending} onClick={() => seedDemo.mutate()}>
+              {seedDemo.isPending ? t('demo.initializing') : t('demo.initialize')}
+            </button>
+          </div>
+          {seedDemo.isError ? <p className="mt-3 text-sm text-rose-200">{t('demo.initializeFailed')}</p> : null}
+        </section>
+      ) : null}
       <section className="app-panel p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
