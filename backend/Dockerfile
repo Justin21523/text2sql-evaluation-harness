@@ -4,7 +4,7 @@ WORKDIR /app
 COPY backend/pyproject.toml /app/backend/pyproject.toml
 RUN pip install uv && cd /app/backend && uv sync
 COPY backend /app/backend
-COPY data /app/data
+COPY data/sample /app/sample-data
 COPY configs /app/configs
 WORKDIR /app/backend
 EXPOSE 8000

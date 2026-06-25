@@ -32,7 +32,7 @@ Use MagicDNS:
 TEXT2SQL_LLAMA_BASE_URL=http://justin-computer:8080/v1
 ```
 
-Or use the current Tailscale IP:
+If Docker containers cannot resolve MagicDNS, use the current Tailscale IP:
 
 ```bash
 TEXT2SQL_LLAMA_BASE_URL=http://100.111.87.28:8080/v1
