@@ -5,6 +5,7 @@ from pathlib import Path
 from text2sql_harness.bad_cases.replay import list_bad_cases
 from text2sql_harness.benchmarks.sample_generator import load_sample_data
 from text2sql_harness.deployment import llama_check
+from text2sql_harness.evaluation.analytics import llm_effectiveness
 from text2sql_harness.experiments.regression import create_suite
 from text2sql_harness.experiments.runner import run_evaluation
 from text2sql_harness.api.schemas import ReportBuildRequest
@@ -19,10 +20,13 @@ def demo_seed(include_llama: bool = True) -> dict:
     for strategy in ["keyword", "table_keyword", "column_keyword", "mock_embedding"]:
         runs.append({**run_evaluation("sample", "schema_with_descriptions", strategy, "mock", limit=8), "label": f"ablation_{strategy}"})
     llama = llama_check()
-    llama_run = None
+    llama_before = None
+    llama_after = None
     if include_llama and llama["ok"]:
-        llama_run = run_evaluation("sample", "schema_only", "keyword", "llama_cpp", limit=5, self_correction=True)
-        runs.append({**llama_run, "label": "llama_cpp_baseline"})
+        llama_before = run_evaluation("sample", "schema_only", "keyword", "llama_cpp", limit=5, self_correction=True)
+        runs.append({**llama_before, "label": "llama_cpp_before_schema_only"})
+        llama_after = run_evaluation("sample", "llama_sql_only", "keyword", "llama_cpp", limit=5, self_correction=True)
+        runs.append({**llama_after, "label": "llama_cpp_after_sql_only"})
     cases = list_bad_cases(run_id=mock["run_id"])
     if not cases:
         # Use all current bad cases if the mock baseline happens to be perfect.
@@ -36,10 +40,26 @@ def demo_seed(include_llama: bool = True) -> dict:
     )
     markdown = _report_markdown(report_request)
     report = _record_report(report_request, _report_html(markdown, report_request))
+    llm_ids = [item["run_id"] for item in [llama_before, llama_after] if item]
+    llm_summary = llm_effectiveness(llm_ids) if llm_ids else {"runs": [], "summary": {}}
+    best_run_id = max(runs, key=lambda item: item.get("metrics", {}).get("execution_accuracy", 0))["run_id"] if runs else ""
     return {
         "sample": sample,
         "runs": runs,
-        "llama": {"attempted": include_llama, "available": llama["ok"], "run_id": llama_run["run_id"] if llama_run else ""},
+        "summary": {
+            "mock_baseline": mock["run_id"],
+            "llama_before": llama_before["run_id"] if llama_before else "",
+            "llama_after": llama_after["run_id"] if llama_after else "",
+            "best_run_id": best_run_id,
+            "report_download_url": report["download_url"],
+            "llm_effectiveness": llm_summary["summary"],
+        },
+        "llama": {
+            "attempted": include_llama,
+            "available": llama["ok"],
+            "before_run_id": llama_before["run_id"] if llama_before else "",
+            "after_run_id": llama_after["run_id"] if llama_after else "",
+        },
         "regression_suite": suite,
         "report": report,
     }

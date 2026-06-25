@@ -2,7 +2,7 @@ Text2SQL Evaluation Harness 是一個支援 Agentic BI 的 Text2SQL 評估工具
 
 # Text2SQL Evaluation Harness
 
-![CI](https://github.com/OWNER/text2sql-evaluation-harness/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Justin21523/text2sql-evaluation-harness/actions/workflows/ci.yml/badge.svg)
 
 ## Project Overview
 This repository is a reproducible Text2SQL evaluation harness, not a chatbot. It focuses on benchmark loading, schema catalogs, prompt and retrieval ablations, SQL safety, execution accuracy, latency, and bad case replay for Agentic BI systems.
@@ -99,6 +99,8 @@ Then open the frontend and follow this path:
 7. Report Builder: export a report with the LLM effectiveness appendix.
 
 If llama.cpp is unavailable, `make demo-data` still creates the deterministic mock and ablation runs and records llama as skipped.
+
+For a narrated walkthrough and interview script, see `docs/demo_walkthrough.md`.
 
 For ablation and reporting, open the Ablation Dashboard to run a model x prompt x retrieval matrix, then compare runs and download Markdown, JSON, ZIP, or predictions CSV from Evaluation Results.
 

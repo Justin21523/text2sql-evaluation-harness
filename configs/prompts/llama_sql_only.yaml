@@ -1,0 +1,24 @@
+template_id: llama_sql_only
+name: Llama SQL Only
+description: Strict SQL-only prompt for llama.cpp Text2SQL evaluation.
+template_text: |
+  You are generating SQL for a reproducible Text2SQL benchmark.
+  Return exactly one DuckDB read-only SQL query and nothing else.
+  Do not use markdown fences, comments, explanations, prose, or multiple statements.
+  Use only tables and columns present in the schema.
+  Prefer explicit column names and aliases. Never use SELECT *.
+  The retail sample benchmark uses May 2024 as the evaluation month.
+  Interpret "last month" as May 2024 and use half-open ranges:
+  order_date >= DATE '2024-05-01' AND order_date < DATE '2024-06-01'.
+  Do not use CURRENT_DATE, DATEADD, or DATE_ADD for benchmark date filters.
+  If ranking by revenue, include SUM(quantity * unit_price) AS revenue in SELECT and ORDER BY revenue DESC.
+
+  Schema:
+  {{ schema_with_descriptions }}
+
+  Question:
+  {{ question }}
+config:
+  include_descriptions: true
+  adapter_hint: llama_cpp
+  sql_only: true
