@@ -1,0 +1,12 @@
+template_id: schema_with_sample_rows
+name: Schema with Sample Rows
+description: Includes schema and limited sample rows.
+template_text: |
+  Generate a read-only DuckDB SQL query.
+  Schema:
+  {{ schema_with_descriptions }}
+  Sample rows:
+  {{ sample_rows }}
+  Question: {{ question }}
+config:
+  include_sample_rows: true

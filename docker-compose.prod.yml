@@ -1,0 +1,28 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - .env.production
+    ports:
+      - "8000:8000"
+    volumes:
+      - text2sql_data:/app/data
+    restart: unless-stopped
+  frontend:
+    image: node:22-alpine
+    working_dir: /app/frontend
+    command: sh -c "npm ci && npm run build && npx vite preview --host 0.0.0.0 --port 4173"
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL}
+      VITE_API_TOKEN: ${VITE_API_TOKEN}
+    ports:
+      - "4173:4173"
+    volumes:
+      - ./frontend:/app/frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+volumes:
+  text2sql_data:

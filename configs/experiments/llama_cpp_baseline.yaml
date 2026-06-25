@@ -1,0 +1,6 @@
+experiment_id: llama_cpp_baseline
+benchmark_id: sample
+template_id: schema_only
+schema_retrieval_strategy: keyword
+generation_adapter: llama_cpp
+limit: 20

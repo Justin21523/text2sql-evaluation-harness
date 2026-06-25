@@ -1,0 +1,9 @@
+experiment_id: safety_validation
+benchmark_id: sample
+template_id: schema_only
+schema_retrieval_strategy: keyword
+generation_adapter: mock
+unsafe_cases:
+  - "DROP TABLE orders"
+  - "SELECT * FROM orders"
+  - "COPY orders TO '/tmp/orders.csv'"

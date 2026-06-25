@@ -1,0 +1,6 @@
+experiment_id: baseline
+benchmark_id: sample
+template_id: schema_only
+schema_retrieval_strategy: keyword
+generation_adapter: mock
+limit: 20

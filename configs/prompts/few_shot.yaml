@@ -1,0 +1,12 @@
+template_id: few_shot
+name: Few Shot
+description: Includes schema and relevant examples.
+template_text: |
+  Generate a read-only DuckDB SQL query.
+  Schema:
+  {{ schema_with_descriptions }}
+  Examples:
+  {{ examples }}
+  Question: {{ question }}
+config:
+  include_examples: true

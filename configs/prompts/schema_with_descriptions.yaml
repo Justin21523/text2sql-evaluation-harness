@@ -1,0 +1,10 @@
+template_id: schema_with_descriptions
+name: Schema with Descriptions
+description: Includes table and column descriptions.
+template_text: |
+  Generate a read-only DuckDB SQL query using the schema descriptions.
+  Schema:
+  {{ schema_with_descriptions }}
+  Question: {{ question }}
+config:
+  include_descriptions: true

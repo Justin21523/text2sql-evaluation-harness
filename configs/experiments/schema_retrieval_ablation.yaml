@@ -1,0 +1,10 @@
+experiment_id: schema_retrieval_ablation
+benchmark_id: sample
+template_id: schema_with_descriptions
+strategies:
+  - keyword
+  - table_keyword
+  - column_keyword
+  - mock_embedding
+generation_adapter: mock
+limit: 20

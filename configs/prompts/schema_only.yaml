@@ -1,0 +1,10 @@
+template_id: schema_only
+name: Schema Only
+description: Includes table and column names.
+template_text: |
+  Generate a read-only DuckDB SQL query.
+  Schema:
+  {{ schema }}
+  Question: {{ question }}
+config:
+  include_schema: true

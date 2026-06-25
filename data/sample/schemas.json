@@ -1,0 +1,41 @@
+{
+  "database_id": "retail_sample",
+  "tables": [
+    {
+      "table_name": "orders",
+      "description": "Order header table",
+      "columns": [
+        {"column_name": "order_id", "data_type": "TEXT", "description": "Unique order identifier"},
+        {"column_name": "customer_id", "data_type": "TEXT", "description": "Customer identifier"},
+        {"column_name": "order_date", "data_type": "DATE", "description": "Date when the order was placed"}
+      ]
+    },
+    {
+      "table_name": "order_items",
+      "description": "Line items in each order",
+      "columns": [
+        {"column_name": "order_id", "data_type": "TEXT", "description": "Order identifier"},
+        {"column_name": "product_id", "data_type": "TEXT", "description": "Product identifier"},
+        {"column_name": "quantity", "data_type": "INTEGER", "description": "Units purchased"},
+        {"column_name": "unit_price", "data_type": "DOUBLE", "description": "Price per unit"}
+      ]
+    },
+    {
+      "table_name": "products",
+      "description": "Product dimension table",
+      "columns": [
+        {"column_name": "product_id", "data_type": "TEXT", "description": "Product identifier"},
+        {"column_name": "product_name", "data_type": "TEXT", "description": "Product display name"},
+        {"column_name": "category", "data_type": "TEXT", "description": "Product category"}
+      ]
+    },
+    {
+      "table_name": "customers",
+      "description": "Customer dimension table",
+      "columns": [
+        {"column_name": "customer_id", "data_type": "TEXT", "description": "Customer identifier"},
+        {"column_name": "region", "data_type": "TEXT", "description": "Sales region"}
+      ]
+    }
+  ]
+}

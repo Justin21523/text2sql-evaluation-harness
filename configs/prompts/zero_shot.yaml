@@ -1,0 +1,8 @@
+template_id: zero_shot
+name: Zero Shot
+description: Question only; no schema context.
+template_text: |
+  Generate a read-only DuckDB SQL query for the question.
+  Question: {{ question }}
+config:
+  include_schema: false
